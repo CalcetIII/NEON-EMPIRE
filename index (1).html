@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON EMPIRE</title>
+<style>
+:root{--bg:#07061a;--p:#7c3aed;--b:#2f6bff;--c:#22e4ff;--k:#ff3df0;--t:#e8ecff;--m:#8d93c4;--g:rgba(255,255,255,.06)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#1b1050,transparent 50%),radial-gradient(circle at 90% 100%,#0a2a66,transparent 50%),var(--bg);color:var(--t);height:100vh;display:flex;overflow:hidden}
+nav{width:190px;padding:14px 10px;background:rgba(10,8,40,.7);backdrop-filter:blur(14px);border-right:1px solid var(--g);display:flex;flex-direction:column;gap:4px;overflow:auto}
+.logo{font-weight:900;font-size:20px;letter-spacing:2px;color:var(--c);text-shadow:0 0 14px var(--c);cursor:pointer;margin-bottom:10px;text-align:center}
+nav button{background:none;border:0;color:var(--m);padding:10px;border-radius:10px;text-align:left;font-size:14px;cursor:pointer;transition:.2s}
+nav button:hover,nav button.on{background:linear-gradient(90deg,rgba(124,58,237,.5),rgba(47,107,255,.2));color:#fff;box-shadow:0 0 14px rgba(124,58,237,.4)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;gap:18px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--g);flex-wrap:wrap}
+header .big{font-size:26px;font-weight:800;color:var(--c);text-shadow:0 0 12px rgba(34,228,255,.6)}
+header small{color:var(--m);display:block;font-size:11px}
+.bar{height:8px;background:var(--g);border-radius:9px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--c));transition:width .4s}
+#view{flex:1;overflow:auto;padding:18px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--g);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+h2{margin-bottom:12px;font-size:20px}
+.btn{background:linear-gradient(135deg,var(--p),var(--b));border:0;color:#fff;padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;transition:.2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 18px var(--p)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+#click{width:200px;height:200px;border-radius:50%;border:3px solid var(--c);font-size:70px;cursor:pointer;color:#fff;background:radial-gradient(circle,#4a2bd0,#12093a);box-shadow:0 0 40px var(--p),inset 0 0 30px rgba(34,228,255,.4);transition:transform .08s;user-select:none;animation:pulse 3s infinite}
+#click:active{transform:scale(.92)}
+@keyframes pulse{50%{box-shadow:0 0 70px var(--k),inset 0 0 40px rgba(34,228,255,.6)}}
+.center{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px}
+.fl{position:fixed;pointer-events:none;font-weight:800;color:var(--c);text-shadow:0 0 8px var(--c);animation:up 1s forwards;z-index:50}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+.pt{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:50}
+#toasts{position:fixed;top:14px;right:14px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:rgba(20,12,60,.95);border:1px solid var(--k);padding:10px 14px;border-radius:12px;box-shadow:0 0 20px rgba(255,61,240,.4);animation:in .3s}
+#gold{position:fixed;font-size:44px;cursor:pointer;z-index:60;animation:glow 1s infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 16px gold);transform:scale(1.2)}}
+.ov{position:fixed;inset:0;background:rgba(3,2,15,.92);display:flex;align-items:center;justify-content:center;z-index:200;text-align:center;padding:20px}
+.ov .card{max-width:460px}
+textarea,input{width:100%;background:rgba(0,0,0,.4);color:var(--t);border:1px solid var(--g);border-radius:8px;padding:8px}
+.lock{opacity:.4;filter:grayscale(1)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+#sv{position:fixed;bottom:10px;right:14px;font-size:12px;color:var(--m);opacity:0;transition:.4s}
+#chat{color:var(--m);font-style:italic;font-size:13px}
+@media(max-width:700px){nav{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;z-index:80;border-top:1px solid var(--g);border-right:0}nav button{white-space:nowrap}.logo{display:none}#view{padding-bottom:70px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== 3D ===== */
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:55vh;z-index:-1;pointer-events:none;background:linear-gradient(var(--p) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,var(--p) 1px,transparent 1px) 0 0/64px 64px;transform:perspective(280px) rotateX(62deg);transform-origin:bottom;opacity:.35;animation:fl 2.4s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+@keyframes fl{to{background-position:0 64px}}
+main{position:relative}
+.card{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .15s,box-shadow .2s;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.02));box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.card:hover{box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 22px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.card div[style*="font-size:3"],.card>span{display:inline-block;transform:translateZ(45px);filter:drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+.btn{box-shadow:0 4px 0 #3b1a9e,0 10px 18px rgba(0,0,0,.4)}
+.btn:active:not(:disabled){transform:translateY(3px)!important;box-shadow:0 1px 0 #3b1a9e!important}
+.lock{opacity:.6;filter:grayscale(.6)}
+.orbwrap{position:relative;width:290px;height:290px;display:grid;place-items:center;transform-style:preserve-3d;perspective:800px}
+.ring{position:absolute;inset:8px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 22px var(--c),inset 0 0 22px var(--c);pointer-events:none}
+.r1{animation:s1 6s linear infinite}.r2{border-color:var(--k);box-shadow:0 0 22px var(--k),inset 0 0 22px var(--k);animation:s2 8s linear infinite}
+@keyframes s1{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
+@keyframes s2{from{transform:rotateY(72deg) rotateZ(0)}to{transform:rotateY(72deg) rotateZ(-360deg)}}
+#click{background:radial-gradient(circle at 30% 25%,#c4b8ff,#6a45ff 35%,#1a0c5c 75%,#07061a);box-shadow:0 0 50px var(--p),0 25px 40px rgba(0,0,0,.6),inset -14px -18px 34px rgba(0,0,0,.6),inset 10px 10px 26px rgba(255,255,255,.35);animation:fo 3.5s ease-in-out infinite}
+@keyframes fo{50%{transform:translateY(-10px) rotateX(8deg)}}
+#click:active{animation:none;transform:scale(.92)}
+#scene{position:relative;width:min(440px,92vw);height:250px;border-radius:22px;overflow:hidden;cursor:pointer;user-select:none;background:radial-gradient(circle at 75% 55%,rgba(124,58,237,.55),transparent 60%),linear-gradient(#150a45,#07061a);border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 40px rgba(0,0,0,.6),0 0 30px rgba(124,58,237,.4)}
+#scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#2a1a6e,#0b0630);border-top:2px solid var(--c);box-shadow:0 -4px 18px var(--c)}
+.hero{--tx:110px;position:absolute;left:14px;bottom:24px;width:110px;z-index:2;animation:wx 7s linear infinite}
+.hero svg{overflow:visible;animation:bob .3s ease-in-out infinite alternate;filter:drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+@keyframes bob{to{transform:translateY(-4px)}}
+@keyframes wx{0%{transform:translateX(0) scaleX(1)}45%{transform:translateX(var(--tx)) scaleX(1)}50%{transform:translateX(var(--tx)) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+.legL,.armR{animation:sw .6s ease-in-out infinite alternate}.legR,.armL{animation:sw .6s ease-in-out infinite alternate-reverse}
+.armR{animation-duration:.6s}
+@keyframes sw{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.hero.atk{animation:none;transform:translateX(var(--tx))}
+.hero.atk .legL,.hero.atk .legR,.hero.atk .armL{animation:none}
+.hero.atk .armR{animation:swing .4s ease-out}
+@keyframes swing{0%{transform:rotate(-80deg)}55%{transform:rotate(85deg)}100%{transform:rotate(10deg)}}
+.statue{position:absolute;right:22px;bottom:26px;font-size:112px;line-height:1;filter:grayscale(1) contrast(1.25) brightness(.95) drop-shadow(0 12px 10px rgba(0,0,0,.7));z-index:1}
+.shk{animation:shk .18s}@keyframes shk{25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+.shpw{position:absolute;top:10px;left:14px;right:14px;z-index:3;text-align:center}
+#comps{min-height:34px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:440px}
+.cmp{font-size:30px;display:inline-block;animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-10px) rotate(8deg)}}
+@media(max-width:480px){.hero{--tx:70px}}
+</style></head><body>
+<nav id="nav"><div class="logo" id="logo" title="¿Qué pasará si lo pulsas muchas veces?">NEON EMPIRE</div></nav>
+<main>
+<header>
+<div><span class="big" id="hm">0</span><small>monedas</small></div>
+<div><b id="hc">0</b><small>por segundo</small></div>
+<div><b id="hl">1</b><small>nivel</small></div>
+<div><b id="hx">x1</b><small>multiplicador</small></div>
+<div style="flex:1;min-width:140px"><div class="bar"><i id="hp"></i></div><small id="hn">Siguiente desbloqueo</small></div>
+<div><b id="clock">--:--</b><small>reloj del juego</small></div>
+</header>
+<div id="view"></div>
+</main>
+<div id="toasts"></div><div id="sv">💾 Guardado</div>
+<script>
+"use strict";
+/* ===== DATOS ===== */
+const SECS=[["dash","🏠 Dashboard"],["arm","⚔️ Armería"],["biz","🏢 Negocios"],["shop","⚡ Mejoras"],["tech","🧬 Tecnología"],["ach","🏆 Logros"],["mis","🎯 Misiones"],["stat","📊 Estadísticas"],["pre","♻️ Prestigio"],["cfg","⚙️ Ajustes"]];
+const BIZ=[["💻","Puesto de informática",15,.1],["🛒","Tienda tecnológica",100,1],["⌨️","Agencia de programación",1100,8],["🎮","Estudio de videojuegos",12e3,47],["🤖","Empresa de IA",13e4,260],["🗄️","Centro de datos",1.4e6,1400],["🌐","Corporación internacional",2e7,7800],["⚛️","Laboratorio cuántico",3.3e8,44e3],["🪐","Imperio interplanetario",5.1e9,26e4]];
+const TIERS=[[10,20,"Turno extra"],[25,150,"Automatización"],[50,1200,"Optimización total"]];
+const SHOP=[["u1","🖱️","Ratón gaming","Clic x2",500,"click",2],["u2","⌨️","Teclado mecánico","Clic x2",5e3,"click",2],["u3","🖥️","Estación dual","Clic x3",1e5,"click",3],["u4","☕","Café ilimitado","Producción x1.25",2e3,"glob",1.25],["u5","🏙️","Oficina premium","Producción x1.5",5e4,"glob",1.5],["u6","📜","Contrato corporativo","Producción x2",2e6,"glob",2],["u7","🤖","Auto-clic","+3 clics/s",1e4,"auto",3]];
+const TECH=[["p1","Producción","⚙️ Overclock","Producción +25%",5e3,null,"prod",.25],["p2","Producción","🔋 Fusión fría","Producción +50%",2e5,"p1","prod",.5],["p3","Producción","🌌 Singularidad","Producción +100%",1e8,"p2","prod",1],["c1","Clics","👆 Dedos de acero","Clic +100%",8e3,null,"clk",1],["c2","Clics","🧠 Interfaz neural","Clic +1% de tus ingresos/s",3e5,"c1","clkp",.01],["c3","Clics","⚡ Rayo láser","Clic +300%",5e7,"c2","clk",3],["l1","Suerte","🍀 Trébol cuántico","Eventos más frecuentes",1e4,null,"luck",1],["l2","Suerte","🎁 Mercado negro","Monedas doradas x2",5e5,"l1","gold",2],["l3","Suerte","⏳ Bucle temporal","Offline hasta 24 h",2e8,"l2","off",1]];
+const CODES={NEON:["10.000 monedas",s=>s.money+=1e4],EMPIRE:["Sorpresa: 5 minutos de ingresos",s=>s.money+=cps()*300+100],HOLA:["+500 monedas",s=>s.money+=500]};
+const WEAP=[["👊","Puños",0,1],["🔨","Martillo",1500,3],["🗡️","Espada",25e3,10],["🪓","Hacha",4e5,40],["🔱","Tridente",6e6,150],["🔫","Cañón láser",1e8,600]];
+const COMP=[["🐕","Perro",200,.5],["🤖","Robot",3e3,2],["🥷","Ninja",4e4,8],["🧙","Mago",6e5,30],["🐲","Dragón",1e7,120],["👽","Alien",2e8,500]];
+const STAT=["🗿","🗽","🦁","🐉","🤖","🏛️","🦅"];
+const MSGS=["Becario: ¡He arreglado el wifi golpeando el router!","Ingeniera: El servidor huele a quemado... normal.","CEO: Más monedas, menos reuniones.","Diseñadora: ¿Podemos poner más neón?","Programador: Funciona en mi máquina.","IA interna: He ganado conciencia. Quiero vacaciones.","Contable: Los números cuadran. Sospechoso."];
+const ACH=[["🖱️","Primer clic",s=>s.clicks>=1],["🖱️","100 clics",s=>s.clicks>=100],["🖱️","1.000 clics",s=>s.clicks>=1e3],["💰","Mil monedas",s=>s.total>=1e3],["💰","Un millón",s=>s.total>=1e6],["💰","Mil millones",s=>s.total>=1e9],["💰","Un billón",s=>s.total>=1e12],["🏢","10 negocios",s=>s.biz.reduce((a,b)=>a+b,0)>=10],["🏢","100 negocios",s=>s.biz.reduce((a,b)=>a+b,0)>=100],["🪐","Imperio interplanetario",s=>s.biz[8]>=1],["🧬","3 tecnologías",s=>Object.keys(s.tech).length>=3],["♻️","Renacer",s=>s.pres>=1],["⭐","Nivel 10",s=>lvl()>=10],["🎁","Moneda dorada",s=>s.golds>=1],["🕵️","Secreto descubierto",s=>s.secret]];
+const MIS=[["Haz 20 clics",s=>s.clicks>=20,100],["Compra 5 negocios",s=>sum(s.biz)>=5,500],["Gana 10.000 monedas",s=>s.total>=1e4,3e3],["Compra una mejora",s=>Object.keys(s.up).length>=1,2e3],["Investiga una tecnología",s=>Object.keys(s.tech).length>=1,2e4],["Posee 25 negocios",s=>sum(s.biz)>=25,1e5],["Gana 10 millones",s=>s.total>=1e7,1e6],["Desbloquea la Corporación",s=>s.biz[6]>=1,5e7],["Haz tu primer Renacimiento",s=>s.pres>=1,1e8]];
+/* ===== ESTADO ===== */
+const fresh=()=>({money:0,total:0,clicks:0,biz:Array(9).fill(0),bu:Array(9).fill(0),up:{},tech:{},ach:{},mi:0,chips:0,pres:0,play:0,last:Date.now(),daily:0,codes:{},sound:true,music:false,hist:[],bests:[],golds:0,secret:false,best:0,wp:{0:1},eq:0,co:Array(6).fill(0),sh:0,sn:0});
+let S=Object.assign(fresh(),JSON.parse(localStorage.getItem("neon")||"{}")),sec="dash",frenzy=0,ver=0;
+const sum=a=>a.reduce((x,y)=>x+y,0), $=id=>document.getElementById(id);
+const cost=i=>Math.ceil(BIZ[i][2]*Math.pow(1.15,S.biz[i]));
+const th=k=>TECH.filter(t=>S.tech[t[0]]&&t[6]==k).reduce((a,t)=>a+t[7],0);
+const mult=()=>SHOP.filter(u=>S.up[u[0]]&&u[5]=="glob").reduce((a,u)=>a*u[6],1)*(1+.1*S.chips)*(1+.02*Object.keys(S.ach).length)*(1+th("prod"))*(frenzy>0?7:1);
+const cps=()=>BIZ.reduce((a,b,i)=>a+S.biz[i]*b[3]*Math.pow(2,S.bu[i]),0)*mult();
+const clickV=()=>WEAP[S.eq][3]*(1+cps()*th("clkp"))*SHOP.filter(u=>S.up[u[0]]&&u[5]=="click").reduce((a,u)=>a*u[6],1)*(1+th("clk"))*(1+.1*S.chips);
+const lvl=()=>1+Math.floor(Math.log(S.total/100+1)/Math.log(2.5));
+const gain=()=>Math.floor(Math.sqrt(S.total/1e6));
+function fmt(n){if(n<1e3)return n<10&&n%1?n.toFixed(2):Math.floor(n).toString();const u=["K","M","B","T","Qa","Qi","Sx","Sp"];let e=Math.min(Math.floor(Math.log10(n)/3),u.length);return(n/Math.pow(10,e*3)).toFixed(2)+u[e-1]}
+/* ===== SONIDO ===== */
+let AC;function beep(f,d=.1,t="sine",v=.07){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const jingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle"),i*90));
+let mi=0;setInterval(()=>{if(S.music&&S.sound)beep([220,261,329,392][mi++%4],.5,"sine",.03)},500);
+/* ===== UTILIDADES UI ===== */
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;$("toasts").prepend(d);setTimeout(()=>d.remove(),4000)}
+function float(x,y,t){const d=document.createElement("div");d.className="fl";d.textContent=t;d.style.left=x+"px";d.style.top=y+"px";document.body.append(d);setTimeout(()=>d.remove(),1000)}
+function burst(x,y,n=10){for(let i=0;i<n;i++){const p=document.createElement("div");p.className="pt";p.style.cssText+=`left:${x}px;top:${y}px;background:hsl(${180+Math.random()*140},100%,60%)`;document.body.append(p);const a=Math.random()*6.28,r=30+Math.random()*50;p.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,opacity:0}],{duration:600});setTimeout(()=>p.remove(),600)}}
+function save(){S.last=Date.now();localStorage.setItem("neon",JSON.stringify(S));const e=$("sv");e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1200)}
+function earn(n){S.money+=n;S.total+=n;S.best=Math.max(S.best,S.money)}
+/* ===== ACCIONES ===== */
+function doClick(e){const v=clickV();earn(v);S.clicks++;hit();beep(520+Math.random()*200,.05);const r=e?{x:e.clientX,y:e.clientY}:{x:innerWidth/2,y:innerHeight/2};float(r.x-10,r.y-20,"+"+fmt(v));burst(r.x,r.y)}
+const need=()=>10+5*S.sn, hps=()=>S.co.reduce((a,n,i)=>a+n*COMP[i][3],0), ccost=i=>Math.ceil(COMP[i][2]*Math.pow(1.25,S.co[i]));
+function buyW(i){if(S.wp[i]){S.eq=i;render();return}const c=WEAP[i][2];if(S.money<c)return;S.money-=c;S.wp[i]=1;S.eq=i;jingle();toast("⚔️ Nueva arma: "+WEAP[i][1]);render()}
+function buyC(i){const c=ccost(i);if(S.money<c)return;S.money-=c;S.co[i]++;jingle();toast(COMP[i][0]+" "+COMP[i][1]+" se une a tu equipo");render()}
+function updStatue(){const s=$("statue"),b=$("shp");if(s)s.textContent=STAT[S.sn%STAT.length];if(b)b.style.width=100*(1-S.sh/need())+"%"}
+function breakStatue(n){const r=clickV()*25*n;earn(r);S.sn+=n;S.sh=0;toast("💥 ¡Estatua destruida"+(n>1?" x"+n:"")+"! +"+fmt(r));jingle();const s=$("statue");if(s){const q=s.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2,40)}updStatue()}
+function autoHit(d){const k=hps()*d;if(k<=0)return;earn(clickV()*k);S.sh+=k;let n=0;while(S.sh>=need()){S.sh-=need();S.sn++;n++;if(n>50)break}if(n){const r=clickV()*25*n;earn(r);toast("💥 Tus compañeros rompieron "+n+" estatua(s): +"+fmt(r))}updStatue();const h=$("hero");}
+function hit(){const h=$("hero");if(!h)return;h.classList.remove("atk");void h.offsetWidth;h.classList.add("atk");clearTimeout(hit.t);hit.t=setTimeout(()=>h.classList.remove("atk"),600);const s=$("statue");s.classList.remove("shk");void s.offsetWidth;s.classList.add("shk");if(++S.sh>=need())breakStatue(1);else updStatue()}
+function scene(){const comps=COMP.map((c,i)=>Array.from({length:Math.min(S.co[i],5)},(_,j)=>`<span class="cmp" style="animation-delay:${(i+j)*.17}s" title="${c[1]}">${c[0]}</span>`).join("")).join("");
+return `<div id="scene" onclick="doClick(event)"><div class="hero" id="hero"><svg viewBox="0 0 100 150" width="110"><g class="legL" style="transform-origin:42px 96px"><rect x="37" y="94" width="10" height="40" rx="4" fill="#1b2a6b"/><rect x="33" y="131" width="17" height="9" rx="4" fill="#fff"/></g><g class="legR" style="transform-origin:58px 96px"><rect x="53" y="94" width="10" height="40" rx="4" fill="#1b2a6b"/><rect x="50" y="131" width="17" height="9" rx="4" fill="#fff"/></g><g class="armL" style="transform-origin:36px 52px"><rect x="26" y="50" width="9" height="34" rx="4" fill="#2f6bff"/><circle cx="30" cy="86" r="6" fill="#f1c27d"/></g><rect x="34" y="46" width="32" height="52" rx="10" fill="#2f6bff" stroke="#22e4ff" stroke-width="2"/><circle cx="31" cy="29" r="4" fill="#e0ad68"/><circle cx="69" cy="29" r="4" fill="#e0ad68"/><circle cx="50" cy="28" r="19" fill="#f1c27d"/><ellipse cx="43" cy="17" rx="8" ry="4" fill="#fff" opacity=".65"/><circle cx="43" cy="30" r="2.3" fill="#222"/><circle cx="57" cy="30" r="2.3" fill="#222"/><path d="M43 38q7 6 14 0" stroke="#222" stroke-width="2" fill="none"/><g class="armR" style="transform-origin:64px 52px"><rect x="65" y="50" width="9" height="34" rx="4" fill="#2f6bff"/><circle cx="70" cy="86" r="6" fill="#f1c27d"/><text x="62" y="80" font-size="34">${WEAP[S.eq][0]}</text></g></svg></div><div id="statue" class="statue">${STAT[S.sn%STAT.length]}</div><div class="shpw"><div class="bar"><i id="shp" style="width:${100*(1-S.sh/need())}%"></i></div><small>Estatua nº${S.sn+1}: rómpela para un bonus</small></div></div><div id="comps">${comps}</div>`}
+function buyBiz(i){const c=cost(i);if(S.money<c)return;S.money-=c;S.biz[i]++;beep(660,.12,"square");render()}
+function buyTier(i){const t=TIERS[S.bu[i]];if(!t||S.biz[i]<t[0])return;const c=BIZ[i][2]*t[1];if(S.money<c)return;S.money-=c;S.bu[i]++;jingle();toast("Mejora: "+t[2]+" en "+BIZ[i][1]);render()}
+function buyUp(id){const u=SHOP.find(x=>x[0]==id);if(S.up[id]||S.money<u[4])return;S.money-=u[4];S.up[id]=1;jingle();render()}
+function buyTech(id){const t=TECH.find(x=>x[0]==id);if(S.tech[id]||S.money<t[4]||(t[5]&&!S.tech[t[5]]))return;S.money-=t[4];S.tech[id]=1;jingle();render()}
+function prestige(){const g=gain();if(g<1)return toast("Necesitas ganar al menos 1M en total");if(!confirm("¿Renacer? Ganarás "+g+" chips. Pierdes dinero, negocios y mejoras."))return;S.bests.push({chips:g,total:S.total,date:new Date().toLocaleDateString()});S.bests.sort((a,b)=>b.total-a.total);S.bests=S.bests.slice(0,5);const k={ach:S.ach,tech:S.tech,chips:S.chips+g,pres:S.pres+1,play:S.play,codes:S.codes,sound:S.sound,music:S.music,bests:S.bests,golds:S.golds,secret:S.secret,wp:S.wp,eq:S.eq,mi:S.mi,clicks:S.clicks,daily:S.daily};S=Object.assign(fresh(),k);jingle();toast("♻️ Renacido con "+g+" chips");render()}
+function daily(){if(Date.now()-S.daily<864e5)return;S.daily=Date.now();const r=cps()*600+1000;earn(r);jingle();toast("🎁 Recompensa diaria: "+fmt(r));render()}
+function code(){const c=$("code").value.trim().toUpperCase(),x=CODES[c];if(!x)return toast("Código no válido");if(S.codes[c])return toast("Código ya canjeado");S.codes[c]=1;x[1](S);S.total+=0;jingle();toast("✅ "+x[0]);render()}
+function exp(){$("io").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function imp(){try{S=Object.assign(fresh(),JSON.parse(decodeURIComponent(escape(atob($("io").value.trim())))));save();toast("Partida importada");render()}catch(e){toast("Texto de partida no válido")}}
+function reset(){if(confirm("¿Borrar TODO el progreso?")){localStorage.removeItem("neon");S=fresh();render()}}
+function go(s){sec=s;lastH="";render(true)}
+/* ===== EVENTOS ALEATORIOS ===== */
+function spawnGold(){if($("gold"))return;const g=document.createElement("div");g.id="gold";g.textContent="🪙";g.style.left=10+Math.random()*(innerWidth-80)+"px";g.style.top=90+Math.random()*(innerHeight-200)+"px";g.onclick=()=>{const r=cps()*30*(S.tech.l2?2:1)+50;earn(r);S.golds++;toast("🪙 Moneda dorada: +"+fmt(r));jingle();burst(g.offsetLeft,g.offsetTop,25);g.remove()};document.body.append(g);setTimeout(()=>g.remove(),9000)}
+function randomEvent(){const r=Math.random();if(r<.4)spawnGold();else if(r<.65){frenzy=20;toast("🔥 ¡Frenesí! Producción x7 durante 20 s");jingle()}else{$("chat")&&($("chat").textContent=MSGS[Math.random()*MSGS.length|0]);toast(MSGS[Math.random()*MSGS.length|0])}S.events=(S.events||0)+1}
+(function sched(){setTimeout(()=>{randomEvent();sched()},(S.tech.l1?35e3:70e3)*(.6+Math.random()))})();
+/* ===== RENDER ===== */
+function row(i,t,d,b,dis){return `<div class="card row"><div><b>${t}</b><br><small style="color:var(--m)">${d}</small></div>${b}</div>`}
+function views(){
+const m=S.money;
+if(sec=="dash")return `<div class="center">${scene()}<div>+<b>${fmt(clickV())}</b> por clic · ${WEAP[S.eq][1]} · ${fmt(hps())} golpes/s de compañeros</div><div id="chat">Tu equipo trabaja en silencio...</div>
+<div class="card" style="width:100%;max-width:520px"><div class="row"><b>🎁 Recompensa diaria</b><button class="btn" onclick="daily()" ${Date.now()-S.daily<864e5?"disabled":""}>${Date.now()-S.daily<864e5?"Vuelve mañana":"Reclamar"}</button></div></div></div>`;
+if(sec=="arm")return `<h2>Armas</h2><div class="grid">${WEAP.map((w,i)=>`<div class="card"><div style="font-size:38px">${w[0]}</div><b>${w[1]}</b><br><small>Golpe x${w[3]}</small><br><br>${S.eq==i?"✔ Equipada":S.wp[i]?`<button class="btn" onclick="buyW(${i})">Equipar</button>`:`<button class="btn" onclick="buyW(${i})" ${m<w[2]?"disabled":""}>Comprar · ${fmt(w[2])}</button>`}</div>`).join("")}</div><h2 style="margin-top:18px">Compañeros</h2><div class="grid">${COMP.map((c,i)=>`<div class="card"><div style="font-size:38px">${c[0]}</div><b>${c[1]}</b> (x${S.co[i]})<br><small>${c[3]} golpes/s cada uno</small><br><br><button class="btn" onclick="buyC(${i})" ${m<ccost(i)?"disabled":""}>Reclutar · ${fmt(ccost(i))}</button></div>`).join("")}</div>`;
+if(sec=="biz")return `<h2>Negocios</h2><div class="grid">${BIZ.map((b,i)=>{const t=TIERS[S.bu[i]],c=cost(i),tc=t?BIZ[i][2]*t[1]:0;const lock=!S.biz[i]&&S.total<b[2]*.5;return `<div class="card ${lock?"lock":""}"><div style="font-size:34px">${b[0]}</div><b>${b[1]}</b>${lock?"<div style=\"font-size:12px;color:var(--k)\">🔒 Se desbloquea al ganar "+fmt(b[2]*.5)+"</div>":""}<div style="color:var(--m);font-size:13px">Tienes <b style="color:var(--t)">${S.biz[i]}</b> · ${fmt(b[3]*Math.pow(2,S.bu[i])*mult())}/s cada uno</div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,m/c*100)}%"></i></div><button class="btn" onclick="buyBiz(${i})" ${m<c?"disabled":""}>Comprar · ${fmt(c)}</button> ${t?`<button class="btn" title="Producción x2 de este negocio" onclick="buyTier(${i})" ${S.biz[i]<t[0]||m<tc?"disabled":""}>${t[2]} (${t[0]}+) · ${fmt(tc)}</button>`:"<small>✔ Mejoras al máximo</small>"}</div>`}).join("")}</div>`;
+if(sec=="shop")return `<h2>Mejoras permanentes</h2><div class="grid">${SHOP.map(u=>`<div class="card"><div style="font-size:30px">${u[1]}</div><b>${u[2]}</b><br><small>${u[3]}</small><br><br>${S.up[u[0]]?"✔ Comprada":`<button class="btn" onclick="buyUp('${u[0]}')" ${m<u[4]?"disabled":""}>${fmt(u[4])}</button>`}</div>`).join("")}</div>`;
+if(sec=="tech")return `<h2>Árbol tecnológico</h2>${["Producción","Clics","Suerte"].map(r=>`<h3 style="margin:10px 0">${r}</h3><div class="grid">${TECH.filter(t=>t[1]==r).map(t=>{const ok=!t[5]||S.tech[t[5]];return `<div class="card ${ok?"":"lock"}"><b>${t[2]}</b><br><small>${t[3]}</small><br><br>${S.tech[t[0]]?"✔ Investigada":`<button class="btn" onclick="buyTech('${t[0]}')" ${!ok||m<t[4]?"disabled":""}>Investigar · ${fmt(t[4])}</button>`}</div>`}).join("")}</div>`).join("")}`;
+if(sec=="ach"){const n=Object.keys(S.ach).length;return `<h2>Logros ${n}/${ACH.length} (+2% producción cada uno)</h2><div class="grid">${ACH.map((a,i)=>`<div class="card ${S.ach[i]?"":"lock"}"><span style="font-size:28px">${a[0]}</span> <b>${a[1]}</b></div>`).join("")}</div>`}
+if(sec=="mis")return `<h2>Misiones</h2><div class="grid">${MIS.map((q,i)=>`<div class="card ${i>S.mi?"lock":""}"><b>${i<S.mi?"✔ ":""}${q[0]}</b><br><small>Recompensa: ${fmt(q[2])}</small></div>`).join("")}</div>${S.mi>=MIS.length?"<p>¡Todas completadas!</p>":""}`;
+if(sec=="stat")return `<h2>Estadísticas</h2><div class="card"><canvas id="cv" width="600" height="160" style="width:100%"></canvas><small>Evolución del dinero (cada 5 s)</small>
+${[["Total ganado",fmt(S.total)],["Récord de dinero",fmt(S.best)],["Clics",S.clicks],["Tiempo de juego",new Date(S.play*1000).toISOString().substr(11,8)],["Eventos vividos",S.events||0],["Renacimientos",S.pres]].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div>
+<h3 style="margin:14px 0">🏅 Ranking local (mejores partidas)</h3><div class="card">${S.bests.map((b,i)=>`<div class="row"><span>#${i+1} ${b.date}</span><b>${fmt(b.total)}</b></div>`).join("")||"Aún no hay partidas. ¡Renace para entrar!"}<small>Listo para conectar un servidor: ver objeto Online en el código.</small></div>`;
+if(sec=="pre")return `<h2>Prestigio</h2><div class="card center"><div style="font-size:50px">♻️</div><p>Chips actuales: <b>${S.chips}</b> (+10% producción y clic cada uno)</p><p>Si renaces ahora ganas <b>${gain()}</b> chips</p><button class="btn" onclick="prestige()">Renacer</button></div>`;
+return `<h2>Ajustes</h2><div class="grid"><div class="card"><div class="row">Sonido <button class="btn" onclick="S.sound=!S.sound;render()">${S.sound?"Activado":"Silenciado"}</button></div><div class="row">Música <button class="btn" onclick="S.music=!S.music;render()">${S.music?"On":"Off"}</button></div><div class="row">Pantalla completa (F) <button class="btn" onclick="fs()">Alternar</button></div><div class="row">Guardar ahora <button class="btn" onclick="save()">Guardar</button></div><div class="row">Borrar partida <button class="btn" onclick="reset()">Reiniciar</button></div></div>
+<div class="card"><b>Código promocional</b> <small>(prueba NEON, EMPIRE, HOLA)</small><input id="code" placeholder="Código"><br><br><button class="btn" onclick="code()">Canjear</button></div>
+<div class="card"><b>Exportar / importar</b><textarea id="io" rows="3"></textarea><br><br><button class="btn" onclick="exp()">Exportar</button> <button class="btn" onclick="imp()">Importar</button></div>
+<div class="card"><b>Atajos</b><br><small>Espacio: clic · 1-9: secciones · F: pantalla completa · M: silencio</small></div></div>`}
+let lastH="";function render(anim){const v=views();if(v!==lastH||anim===true){lastH=v;$("view").innerHTML=v}if(anim===true){$("view").style.animation="none";void $("view").offsetWidth;$("view").style.animation=""}nav();hdr();if(sec=="stat")chart()}
+function nav(){const N=$("nav");if(N.querySelectorAll("button").length!=SECS.length)SECS.forEach(s=>{const b=document.createElement("button");b.dataset.s=s[0];b.textContent=s[1];b.onclick=()=>go(s[0]);N.append(b)});N.querySelectorAll("button").forEach(b=>b.className=b.dataset.s==sec?"on":"")}
+function hdr(){$("hm").textContent=fmt(S.money);$("hc").textContent=fmt(cps());$("hl").textContent=lvl();$("hx").textContent="x"+mult().toFixed(2);
+const n=BIZ.findIndex((b,i)=>!S.biz[i]);const c=n<0?1:cost(n);$("hp").style.width=Math.min(100,S.money/c*100)+"%";$("hn").textContent=n<0?"¡Todos los negocios desbloqueados!":"Próximo: "+BIZ[n][1]}
+function chart(){const c=$("cv");if(!c)return;const x=c.getContext("2d"),h=S.hist,mx=Math.max(1,...h);x.clearRect(0,0,600,160);x.strokeStyle="#22e4ff";x.lineWidth=2;x.beginPath();h.forEach((v,i)=>{const X=i/Math.max(1,h.length-1)*600,Y=155-v/mx*145;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+/* ===== BUCLE ===== */
+let lt=performance.now(),ht=0,st=0;
+setInterval(()=>{const n=performance.now(),d=(n-lt)/1e3;lt=n;earn(cps()*d);if(S.up.u7)earn(clickV()*3*d);autoHit(d);S.play+=d;if(frenzy>0)frenzy-=d;
+ht+=d;st+=d;if(ht>=5){ht=0;S.hist.push(S.money);if(S.hist.length>60)S.hist.shift()}
+if(st>=15){st=0;save()}
+ACH.forEach((a,i)=>{if(!S.ach[i]&&a[2](S)){S.ach[i]=1;toast("🏆 Logro: "+a[1]);jingle()}});
+const q=MIS[S.mi];if(q&&q[1](S)){earn(q[2]);S.mi++;toast("🎯 Misión completada: +"+fmt(q[2]));jingle()}
+if(lvl()>(S.lv||1)){S.lv=lvl();toast("⭐ ¡Nivel "+S.lv+"!");jingle();burst(innerWidth/2,200,40)}
+hdr();const t=new Date(S.play*1000*60+288e5);$("clock").textContent=t.toISOString().substr(11,5)},100);
+setInterval(()=>{if(!document.querySelector("#view .btn:hover")&&sec!="cfg"&&sec!="dash")render()},1000);
+/* ===== OFFLINE, TECLADO, EXTRAS ===== */
+const off=Math.min((Date.now()-S.last)/1e3,S.tech.l3?86400:28800);
+if(off>60&&cps()>0){const g=cps()*off*.5;earn(g);setTimeout(()=>toast("😴 Producción offline ("+Math.floor(off/60)+" min): +"+fmt(g)),800)}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code=="Space"){e.preventDefault();if(sec=="dash")doClick()}else if(e.key>=1&&e.key<=9)go(SECS[e.key-1][0]);else if(e.key=="f")fs();else if(e.key=="m"){S.sound=!S.sound;toast(S.sound?"Sonido on":"Silenciado")}});
+let lc=0;$("logo").onclick=()=>{if(++lc==7&&!S.secret){S.secret=true;earn(cps()*600+7777);toast("🕵️ ¡Secreto! +7.777 monedas y logro oculto");jingle()}};
+const Online={/* Preparado para backend futuro: sustituir por fetch() a tu API */submitScore:async()=>null,getTop:async()=>S.bests};
+addEventListener("beforeunload",save);
+function welcome(){const o=document.createElement("div");o.className="ov";let p=0;const T=["⚡ Pulsa el botón central (o Espacio) para ganar monedas.","🏢 Compra negocios en 'Negocios': producen dinero solos.","🎯 Completa misiones, logros y renace para multiplicar tu imperio."];function draw(){o.innerHTML=`<div class="card center"><div class="logo" style="font-size:32px">NEON EMPIRE</div><i>Build your empire. Break the limits.</i><p>${p<0?"":T[p]}</p><button class="btn">${p<2?"Siguiente":"¡Jugar!"}</button></div>`;o.querySelector("button").onclick=()=>{p++;p>2?(o.remove(),localStorage.setItem("neonT",1)):draw()}}draw();document.body.append(o)}
+if(!localStorage.getItem("neonT"))welcome();
+/* Inclinación 3D de las tarjetas con el ratón + suelo animado */
+document.body.insertAdjacentHTML("afterbegin",'<div class="floor"></div>');
+$("view").addEventListener("mousemove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*14+"deg");c.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*14+"deg")});
+$("view").addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget)){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}});
+render();
+</script></body></html>
